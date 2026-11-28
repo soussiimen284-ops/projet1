@@ -37,12 +37,17 @@ return Scaffold(
               const SizedBox(height: 25),
             ],
           Expanded(child: GridView.count(crossAxisCount: 2, crossAxisSpacing: 15, mainAxisSpacing: 15, children: [
-            GestureDetector(
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const RoomBookingScreen()));
-              },
-              child: _serviceCard(Icons.meeting_room, 'Réserver une salle', Colors.blue),
-            ),
+  if (role == 'etudiant') ...[
+  GestureDetector(
+  onTap: () {
+  Navigator.push(
+  context,
+  MaterialPageRoute(builder: (context) => const RoomBookingScreen()),
+  );
+  },
+    child: _serviceCard(Icons.meeting_room,'Réserver une salle',Colors.blue,),
+  ),
+
             // Ouvrir la liste des terrains à réserver.
             _serviceCard(Icons.sports_soccer, 'Réserver un terrain', Colors.green, onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => const RoomBookingScreen(typeRessource: 'Terrain'),
@@ -67,6 +72,7 @@ return Scaffold(
                 );
               },
             ),
+            ],
 
             // Gestion des ressources pour le responsable.
             if (role == 'responsable')
