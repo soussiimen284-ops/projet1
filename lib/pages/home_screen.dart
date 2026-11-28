@@ -5,6 +5,7 @@ import 'package:projet1/pages/room_booking_screen.dart';
 import 'package:projet1/pages/my_bookings_screen.dart';
 import 'package:projet1/pages/ai_assistant_screen.dart';
 import 'resource_management_screen.dart';
+import 'statistics_screen.dart';
 
 
 class HomeScreen extends StatelessWidget {
@@ -67,10 +68,28 @@ return Scaffold(
               },
             ),
 
-            //afficher la gestion des resources uniquement por la responsable.
-            if(role == 'responsable')
-              _serviceCard(Icons.admin_panel_settings, 'Gestion des ressources', Colors.indigo,
-                onTap: () { Navigator.push(context, MaterialPageRoute(builder: (context) => const ResourceManagementScreen()));
+            // Gestion des ressources pour le responsable.
+            if (role == 'responsable')
+              _serviceCard(
+                Icons.admin_panel_settings,
+                'Gestion des ressources',
+                Colors.indigo,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ResourceManagementScreen(),
+                    ),
+                  );
+                },
+              ),
+            // Statistiques d'occupation pour le responsable.
+            if (role == 'responsable')
+              _serviceCard(Icons.bar_chart, 'Statistiques d’occupation',Colors.deepPurple,
+                onTap: () {
+                  Navigator.push(context,
+                    MaterialPageRoute(builder: (context) => const StatisticsScreen()),
+                  );
                 },
               ),
               ],
