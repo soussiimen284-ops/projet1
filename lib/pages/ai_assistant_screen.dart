@@ -177,8 +177,13 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       }
       dureeDemandee = dureeIA as int;
 
-      if (typeIA != null &&
-          !['salle', 'laboratoire', 'terrain'].contains(typeIA.toLowerCase())) {
+      if (typeIA == null || typeIA.trim().isEmpty) {
+        throw Exception(
+          'Veuillez préciser le type de ressource : salle, laboratoire ou terrain.',
+        );
+      }
+
+      if (!['salle', 'laboratoire', 'terrain'].contains(typeIA.toLowerCase())) {
         throw Exception('Type de ressource invalide.');
       }
 
@@ -186,19 +191,33 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         throw Exception('Veuillez préciser une heure valide.');
       }
 
-      // Convertir la date comprise par Gemini.
+      // Convertir et valider la date comprise par Gemini.
       final parties = dateTexte.split('-');
+
       final date = DateTime(
         int.parse(parties[0]),
         int.parse(parties[1]),
         int.parse(parties[2]),
       );
 
+// Vérifier que la date est réelle.
+      if (date.year != int.parse(parties[0]) || date.month != int.parse(parties[1]) || date.day != int.parse(parties[2])) {
+        throw Exception('Date invalide.');
+      }
+
+// Vérifier que la date n'est pas dans le passé.
+      final aujourdHui = DateTime.now();
+      final dateDuJour = DateTime(aujourdHui.year, aujourdHui.month, aujourdHui.day);
+
+      if (date.isBefore(dateDuJour)) {
+        throw Exception('Veuillez choisir une date future.');
+      }
+
       // Rechercher les créneaux réellement disponibles.
       propositions = [];
 
       for (final ressource in ressources) {
-        if (typeIA != null && ressource['type'].toString().toLowerCase() != typeIA.toLowerCase()) {
+        if (ressource['type'].toString().toLowerCase() != typeIA.toLowerCase()) {
           continue;
         }
         // Vérifier la capacité de la ressource demandée.
@@ -207,10 +226,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           continue;
         }
 
-// Vérifier la présence du projecteur dans les équipements.
-        final equipements = ressource['equipements'].toString().toLowerCase();
+// Récupérer les équipements réellement disponibles dans la ressource.
+        final equipements = ressource['equipements'].toString().split(',').map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toList();
 
-        final equipementsDisponibles = equipementsIA.every((equipement) => equipements.contains(equipement.toLowerCase()));
+// Vérifier que tous les équipements demandés existent dans la ressource.
+        final equipementsDisponibles = equipementsIA.every((equipement) => equipements.contains(equipement.trim().toLowerCase()),
+        );
 
         if (!equipementsDisponibles) {
           continue;

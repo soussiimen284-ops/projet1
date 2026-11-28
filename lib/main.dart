@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'services/notification_service.dart';
 
 // Initialiser Firebase et App Check avant de lancer l'application.
 Future<void> main() async {
@@ -17,7 +18,7 @@ Future<void> main() async {
   await FirebaseAppCheck.instance.activate(
     providerAndroid: const AndroidDebugProvider(),
   );
-
+  await NotificationService.initialize();
   runApp(const MyApp());
 }
 

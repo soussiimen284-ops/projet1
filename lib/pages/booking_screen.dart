@@ -3,6 +3,7 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:projet1/services/notification_service.dart';
 
 class BookingScreen extends StatefulWidget {
   final String roomName;
@@ -181,6 +182,13 @@ class _BookingScreenState extends State<BookingScreen> {
           'createdAt': FieldValue.serverTimestamp()}
         );
       });
+    try {
+    await NotificationService.programmerRappel(bookingId: bookingRef.id, startAt: startAt, roomName: widget.roomName);
+    } catch (e) {
+    debugPrint('Erreur notification : $e');
+    }
+
+    if (!mounted) return;
 
       if (!mounted) return;
 
